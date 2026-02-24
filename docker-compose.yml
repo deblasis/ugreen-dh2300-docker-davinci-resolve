@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:13
+    container_name: resolve-db
+    restart: unless-stopped
+    ports:
+      # Bind to your NAS LAN IP only — change 10.0.0.100 to your actual NAS IP.
+      # This avoids conflicting with UGOS system PostgreSQL on 127.0.0.1:5432.
+      - "10.0.0.100:5432:5432"
+    env_file:
+      - .env
+    volumes:
+      - resolve-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  resolve-db-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /volume1/docker/resolve-db
